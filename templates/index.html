@@ -1,0 +1,319 @@
+{% extends "layout.html" %} {% block content %} <div class="container mt-4 animate__animated animate__fadeIn">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
+        <h2 class="mb-2 mb-md-0"><i class="bi bi-person-workspace"></i> Dashboard Analisis Kinerja</h2>
+        <div class="dropdown">
+            <button class="btn btn-outline-primary dropdown-toggle" type="button" id="dropdownAsnButton" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-person-fill"></i> <span id="selectedAsnName">Pilih ASN</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-lg" aria-labelledby="dropdownAsnButton" style="max-height: 300px; overflow-y: auto;">
+                <li><a class="dropdown-item select-asn" href="#" data-user-id="">-- Pilih ASN --</a></li>
+                {% for user in users %}
+                <li><a class="dropdown-item select-asn" href="#" data-user-id="{{ user.id }}">{{ user.name }} ({{ user.nip }})</a></li>
+                {% else %}
+                 <li><a class="dropdown-item disabled" href="#">Belum ada data ASN</a></li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    <p id="asnLeadText" class="lead text-muted">Pilih ASN dari dropdown untuk melihat detail kinerjanya.</p>
+    <input type="hidden" id="selectedUserId" value=""> <hr class="mb-4">
+
+    <div id="skpArea" class="mb-4 animate__animated" style="display: none;">
+        <h4 class="text-secondary mb-3"><i class="bi bi-list-check"></i> SKP <span id="skpAsnName"></span> (<span id="skpPeriode">2025</span>)</h4>
+        <div id="skpLoading" class="text-center text-muted my-3" style="display: none;">
+            <div class="spinner-border spinner-border-sm text-primary" role="status"></div> Loading SKP...
+        </div>
+        <div class="row g-3">
+            <div class="col-lg-6">
+                <div id="skpListUtama" class="list-group shadow-sm">
+                     <div class="list-group-item list-group-item-action list-group-item-primary fw-bold"><i class="bi bi-star-fill me-2"></i>Hasil Kerja Utama</div>
+                     </div>
+            </div>
+            <div class="col-lg-6">
+                 <div id="skpListTambahan" class="list-group shadow-sm">
+                      <div class="list-group-item list-group-item-action list-group-item-secondary fw-bold"><i class="bi bi-plus-circle-fill me-2"></i>Hasil Kerja Tambahan</div>
+                      </div>
+            </div>
+        </div>
+        <div id="skpError" class="alert alert-warning mt-3" role="alert" style="display: none;"></div>
+    </div>
+
+    <div class="row mb-4 g-4">
+        <div class="col-lg-6 animate__animated animate__fadeInLeft">
+            <div class="card h-100 shadow-sm">
+                 <div class="card-body d-flex flex-column">
+                     <h5 class="card-title text-primary"><i class="bi bi-journal-plus"></i> Input Bukti Kinerja Baru <span class="fs-6 text-muted" id="inputAsnLabel"></span></h5>
+                     <div class="mb-3">
+                         <label for="evidenceFile" class="form-label">Unggah File Bukti (.pdf, .docx):</label>
+                         <input class="form-control form-control-sm" type="file" id="evidenceFile" accept=".pdf,.docx" disabled> <button id="uploadButton" class="btn btn-outline-secondary btn-sm mt-2" disabled><i class="bi bi-cloud-arrow-up-fill"></i> Unggah & Ekstrak Teks</button>
+                         <div id="uploadStatus" class="mt-2" style="display: none;"></div> </div>
+                     <div class="text-center text-muted my-2">-- ATAU --</div>
+                     <textarea id="evidenceInput" class="form-control mb-3 flex-grow-1" rows="6" placeholder="Pilih ASN terlebih dahulu..." disabled></textarea> <button id="processButton" class="btn btn-primary w-100 fw-semibold" disabled><i class="bi bi-magic"></i> Analisis Teks dengan AI ✨</button> </div>
+            </div>
+        </div>
+        <div class="col-lg-6 animate__animated animate__fadeInRight">
+             <div class="card h-100 shadow-sm ai-insight-card-dynamic">
+                 <div class="card-body d-flex flex-column">
+                     <h5 class="card-title text-success"><i class="bi bi-clipboard-data-fill"></i> Hasil Analisis AI</h5>
+                     <div id="loadingSpinner" class="d-flex justify-content-center align-items-center mt-4 flex-grow-1" style="display: none;">
+                         <div class="spinner-grow text-primary" role="status"><span class="visually-hidden">Menganalisis...</span></div>
+                         <span class="ms-2 text-primary">Menganalisis...</span>
+                     </div>
+                     <div id="aiOutput" class="mt-3 animate__animated flex-grow-1">
+                         <p id="outputPlaceholder" class="text-muted fst-italic text-center mt-4">Hasil analisis AI akan muncul di sini...</p>
+                         <ul id="analysisList" class="list-group list-group-flush" style="display: none;">
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span><i class="bi bi-emoji-heart-eyes-fill me-2 text-info"></i> Sentimen</span>
+                                <span id="sentiment" class="badge rounded-pill bg-secondary">N/A</span>
+                            </li>
+                            <li class="list-group-item">
+                                <span><i class="bi bi-tags-fill me-2 text-secondary"></i> Kata Kunci</span>
+                                <p id="keywords" class="text-muted small mt-1 mb-0">N/A</p>
+                            </li>
+                            <li class="list-group-item">
+                                <span><i class="bi bi-bullseye me-2 text-primary"></i> Prediksi SKP Terkait</span>
+                                <p id="related_skp_text" class="text-muted small mt-1 mb-0">N/A</p>
+                                <input type="hidden" id="related_skp_id"> </li>
+                            <li class="list-group-item">
+                                <span><i class="bi bi-puzzle-fill me-2 text-warning"></i> Prediksi Kompetensi</span>
+                                <p id="kompetensi" class="text-muted small mt-1 mb-0">N/A</p>
+                            </li>
+                         </ul>
+                         <div id="errorMessage" class="alert alert-danger mt-3 py-2 animate__animated animate__headShake" role="alert" style="display: none;"></div>
+                     </div>
+                 </div>
+             </div>
+         </div>
+    </div>
+    <div class="row mt-5 g-4">
+          <div class="col-lg-6 mb-3 animate__animated animate__fadeInUp">
+             <div class="card shadow-sm h-100">
+                 <div class="card-body">
+                     <h5 class="card-title text-primary-emphasis"><i class="bi bi-graph-up-arrow"></i> Tren Penilaian Hasil Kerja (Contoh)</h5>
+                     <div style="height: 250px;"> <canvas id="hasilKerjaChart"></canvas>
+                     </div>
+                 </div>
+             </div>
+         </div>
+         <div class="col-lg-6 mb-3 animate__animated animate__fadeInUp" style="animation-delay: 0.2s;">
+              <div class="card shadow-sm h-100">
+                  <div class="card-body">
+                      <h5 class="card-title text-success-emphasis"><i class="bi bi-pie-chart-fill"></i> Distribusi Bukti Perilaku (Contoh)</h5>
+                      <div style="height: 250px;"> <canvas id="perilakuChart"></canvas>
+                      </div>
+                  </div>
+              </div>
+          </div>
+     </div>
+</div>
+{% endblock %} ```
+
+---
+
+**3. `static/css/style.css`**
+*(Gaya tampilan tambahan)*
+
+```css
+/* static/css/style.css */
+
+body {
+    font-family: 'Poppins', sans-serif; /* Font modern */
+    background-color: #f0f2f5; /* Warna latar sedikit kebiruan/abu */
+    padding-top: 56px; /* Tinggi navbar default bootstrap jika pakai fixed-top/sticky-top */
+}
+
+/* Navbar Gradient & Style */
+.bg-gradient-primary {
+    background: #005C97;  /* Fallback color */
+    /* Gradien dari biru tua ke biru sedikit lebih muda */
+    background: -webkit-linear-gradient(to right, #363795, #005C97);
+    background: linear-gradient(to right, #363795, #005C97);
+}
+.navbar {
+    transition: background 0.3s ease-in-out; /* Transisi halus jika ada perubahan */
+}
+.navbar-brand i {
+    font-size: 1.6rem; /* Ukuran ikon brand */
+    vertical-align: middle; /* Sejajarkan ikon */
+}
+.navbar-dark .navbar-nav .nav-link {
+    color: rgba(255, 255, 255, 0.85); /* Warna link agak transparan */
+    transition: color 0.2s ease;
+}
+.navbar-dark .navbar-nav .nav-link:hover,
+.navbar-dark .navbar-nav .nav-link.active {
+    color: #ffffff; /* Warna link putih solid saat hover/aktif */
+}
+
+/* Card Styling Umum */
+.card {
+    border-radius: 12px; /* Sudut lebih tumpul */
+    border: none; /* Hilangkan border default */
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); /* Shadow halus */
+    transition: all 0.3s cubic-bezier(.25,.8,.25,1); /* Transisi hover halus */
+    background-color: #ffffff; /* Background card putih */
+}
+.card:hover {
+    transform: translateY(-5px); /* Efek sedikit terangkat saat hover */
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1); /* Shadow lebih jelas saat hover */
+}
+.card-title i {
+    margin-right: 0.5rem; /* Jarak ikon dari judul */
+    vertical-align: text-bottom; /* Sejajarkan ikon dengan teks */
+}
+
+/* Card Hasil Analisis AI */
+.ai-insight-card-dynamic {
+     border-left: 5px solid #198754; /* Aksen garis hijau di kiri */
+}
+
+/* Styling List Hasil Analisis AI */
+#analysisList .list-group-item {
+    background-color: transparent; /* Background transparan */
+    border: none; /* Hilangkan border antar item */
+    padding: 0.75rem 0; /* Padding atas bawah, tanpa padding samping */
+    border-bottom: 1px solid #e9ecef; /* Garis pemisah tipis */
+}
+#analysisList .list-group-item:last-child {
+    border-bottom: none; /* Hilangkan border di item terakhir */
+}
+/* Label (Sentimen, Kata Kunci, dll.) */
+#analysisList span:first-child {
+    font-weight: 500; /* Sedikit tebal */
+    color: #495057; /* Warna abu tua */
+    display: inline-flex; /* Agar ikon dan teks sejajar */
+    align-items: center;
+}
+#analysisList i {
+     margin-right: 0.75rem; /* Jarak ikon */
+     font-size: 1.2rem; /* Ukuran ikon */
+     min-width: 25px; /* Beri lebar minimum agar rata */
+     text-align: center;
+     color: #6c757d; /* Warna ikon abu */
+}
+/* Nilai Hasil Analisis (Teks dan Badge) */
+#analysisList span:last-child,
+#analysisList small,
+#analysisList p {
+    font-weight: 400; /* Berat normal */
+    color: #212529; /* Warna teks hitam */
+    word-break: break-word; /* Agar teks panjang tidak overflow */
+}
+#analysisList small.text-muted,
+#analysisList p.text-muted {
+    color: #6c757d !important; /* Warna abu untuk placeholder/N/A */
+    font-style: italic;
+    font-size: 0.9em;
+}
+#analysisList .badge {
+    font-size: 0.8em; /* Ukuran badge sedikit lebih kecil */
+    padding: 0.4em 0.6em; /* Padding badge */
+}
+#analysisList p {
+    margin-bottom: 0; /* Hapus margin bawah paragraf di list */
+}
+
+/* Badge Sentimen (Gunakan class subtle Bootstrap 5.3+) */
+.badge.bg-success-subtle { border: 1px solid var(--bs-success-border-subtle); }
+.badge.bg-danger-subtle { border: 1px solid var(--bs-danger-border-subtle); }
+.badge.bg-info-subtle { border: 1px solid var(--bs-info-border-subtle); }
+.badge.bg-secondary-subtle { border: 1px solid var(--bs-secondary-border-subtle); }
+
+
+/* Tombol Aksi */
+#processButton, #uploadButton {
+    transition: all 0.2s ease-in-out;
+    border-radius: 8px; /* Sudut tombol */
+    font-weight: 500; /* Sedikit tebal */
+}
+#processButton:hover {
+    background-color: #0a58ca; /* Biru lebih gelap saat hover */
+    border-color: #0a58ca;
+    transform: scale(1.02); /* Sedikit membesar */
+}
+#processButton:active, #uploadButton:active {
+     transform: scale(0.98); /* Efek tekan */
+}
+#uploadButton {
+    font-size: 0.9em; /* Tombol upload lebih kecil */
+}
+
+/* Area SKP */
+#skpArea .list-group-item {
+    padding: 0.8rem 1.1rem; /* Padding lebih */
+    background-color: #fff;
+    border-color: rgba(0,0,0,.08); /* Border halus */
+    transition: background-color 0.2s ease-in-out, transform 0.2s ease;
+    border-radius: 8px; /* Sudut item SKP */
+    margin-bottom: 0.5rem; /* Jarak antar item SKP */
+}
+#skpArea .list-group-item-action:hover {
+    background-color: #f8f9fa; /* Background hover abu muda */
+    transform: translateX(3px); /* Efek geser sedikit */
+    border-left: 3px solid var(--bs-primary); /* Garis kiri saat hover (contoh) */
+    padding-left: calc(1.1rem - 3px); /* Sesuaikan padding agar teks tetap rata */
+}
+/* Header SKP Utama & Tambahan */
+#skpArea .list-group-item-primary,
+#skpArea .list-group-item-secondary {
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    background-color: #e9ecef; /* Warna header abu */
+    border-bottom: 2px solid rgba(0,0,0,0.1) !important;
+    font-weight: 600; /* Header lebih tebal */
+    border-radius: 8px 8px 0 0; /* Sudut atas tumpul */
+}
+#skpArea .list-group-item-primary i,
+#skpArea .list-group-item-secondary i {
+    vertical-align: middle;
+}
+/* Teks di dalam item SKP */
+#skpArea .list-group-item p {
+    font-size: 0.95rem; /* Ukuran teks rencana kerja */
+    font-weight: 500;
+    color: #333;
+}
+#skpArea .list-group-item small {
+    font-size: 0.8rem; /* Ukuran teks ekspektasi */
+    color: #555;
+}
+
+/* Dropdown ASN */
+.dropdown-menu {
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    border: none;
+}
+.dropdown-item {
+    transition: background-color 0.15s ease-in-out;
+    padding: 0.5rem 1rem; /* Padding item dropdown */
+}
+.dropdown-item:active {
+    background-color: #e9ecef; /* Warna saat diklik */
+}
+
+/* Alert Styling */
+.alert {
+    border-radius: 8px;
+    font-size: 0.9em;
+    display: flex; /* Agar ikon dan teks sejajar */
+    align-items: center;
+}
+.alert i {
+    margin-right: 0.5rem; /* Jarak ikon di alert */
+}
+#uploadStatus .alert {
+    margin-bottom: 0; /* Hapus margin bawah default */
+}
+
+/* Footer */
+footer {
+    font-size: 0.85em;
+    background-color: #ffffff; /* Footer putih */
+}
+
+/* Canvas Container for Charts */
+canvas {
+    max-height: 250px; /* Batasi tinggi maksimum chart */
+}

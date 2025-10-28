@@ -1,0 +1,92 @@
+# TalentPulse AI Pro - Prototipe Asisten Penilaian Kinerja ASN
+
+Prototipe aplikasi web berbasis AI untuk membantu proses penilaian kinerja ASN menjadi lebih objektif, efisien, dan berbasis bukti, sesuai dengan tantangan BKN dan Permen PANRB No. 6 Tahun 2022.
+
+## Fitur Utama (Prototipe Awal)
+
+* **Manajemen Data ASN & SKP:** Menampilkan daftar ASN dan detail SKP (Sasaran Kinerja Pegawai) mereka dari database.
+* **Input Bukti Kinerja:** Memungkinkan unggah file bukti (.pdf, .docx) atau input teks manual.
+* **Ekstraksi Teks Otomatis:** Mengambil teks dari file PDF dan DOCX yang diunggah.
+* **Analisis AI Dasar:**
+    * **Analisis Sentimen:** Memprediksi sentimen (Positif/Negatif/Netral) dari teks bukti (menggunakan model placeholder yang perlu dilatih).
+    * **Ekstraksi Kata Kunci:** Mengidentifikasi kata/frasa kunci menggunakan spaCy.
+    * **Prediksi Kaitan SKP:** Mencoba menghubungkan bukti teks dengan Rencana Hasil Kerja SKP ASN yang relevan (logika pencocokan sederhana).
+    * **Prediksi Kompetensi:** Mencoba mendeteksi kompetensi yang mungkin terlihat dari teks bukti (berbasis kata kunci).
+* **Penyimpanan Bukti:** Menyimpan teks bukti beserta hasil analisis AI ke dalam database SQLite.
+* **Tampilan Interaktif:** Antarmuka web yang responsif, menarik, dan beranimasi menggunakan Flask, Bootstrap, Animate.css, dan Chart.js.
+* **Data Dummy:** Otomatis mengisi database dengan 10 data ASN dan SKP contoh saat pertama kali dijalankan.
+
+## Teknologi yang Digunakan (Gratis & Open-Source)
+
+* **Backend:** Python 3.x, Flask, Flask-SQLAlchemy
+* **Database:** SQLite
+* **Frontend:** HTML, CSS, JavaScript, Bootstrap 5, Animate.css, Chart.js
+* **AI/NLP:** spaCy (untuk tokenisasi, POS tagging, noun chunks), scikit-learn (untuk pipeline TfidfVectorizer + Naive Bayes - *model sentimen perlu dilatih*), PyPDF2, python-docx
+
+## Setup & Instalasi (Dari Nol Sampai Jadi)
+
+**Prasyarat:**
+
+* **Python:** Pastikan Python 3.7 atau lebih baru sudah terinstal di sistem Anda. Anda bisa cek dengan membuka terminal/CMD dan mengetik `python --version`.
+* **pip:** Package installer untuk Python (biasanya sudah ikut terinstal bersama Python). Cek dengan `pip --version`.
+
+**Langkah-langkah Setup:**
+
+1.  **Unduh atau Clone Kode:** Dapatkan semua file proyek ini dan letakkan dalam satu folder utama, misalnya `talentpulse_ai_pro`.
+
+2.  **Buka Terminal/CMD:** Arahkan terminal Anda ke dalam folder `talentpulse_ai_pro`.
+    ```bash
+    cd path/ke/folder/talentpulse_ai_pro
+    ```
+
+3.  **Buat Virtual Environment:** Sangat disarankan untuk mengisolasi library proyek ini.
+    ```bash
+    python -m venv venv
+    ```
+    *(Jika Anda ingin menggunakan instalasi Python spesifik, gunakan path lengkap: `C:\path\to\your\python.exe -m venv venv`)*
+
+4.  **Aktifkan Virtual Environment:**
+    * **Windows:** `.\venv\Scripts\activate`
+    * **MacOS/Linux:** `source venv/bin/activate`
+    *(Anda akan melihat `(venv)` di awal prompt terminal).*
+
+5.  **Instal Library yang Dibutuhkan:** Baca file `requirements.txt` dan instal semua library.
+    ```bash
+    pip install -r requirements.txt
+    ```
+
+6.  **Unduh Model Bahasa spaCy:** Aplikasi ini menggunakan model bahasa Inggris dasar dari spaCy. Unduh model ini:
+    ```bash
+    python -m spacy download en_core_web_sm
+    ```
+    *(Jika koneksi internet terbatas, Anda bisa mengunduh file model `.whl` secara manual dari rilis spaCy dan menginstalnya dengan `pip install nama_file.whl`).*
+
+7.  **Buat Folder `uploads/`:** Pastikan ada folder bernama `uploads` di dalam direktori proyek utama (`talentpulse_ai_pro/uploads/`). Folder ini diperlukan oleh Flask, meskipun file mungkin tidak disimpan permanen di sana dalam prototipe ini.
+
+8.  **Jalankan Aplikasi:** Sekarang Anda siap menjalankan server Flask. Database (`talentpulse.db`) dan data dummy akan dibuat otomatis saat pertama kali dijalankan.
+    ```bash
+    python app.py
+    ```
+
+9.  **Buka Aplikasi di Browser:** Buka web browser Anda dan pergi ke alamat yang ditampilkan di terminal (biasanya `http://127.0.0.1:5000/` atau `http://localhost:5000/`).
+
+**Selamat!** Aplikasi TalentPulse AI Pro sekarang seharusnya berjalan di browser Anda. Anda bisa mulai memilih ASN, melihat SKP-nya, mengunggah bukti, dan melihat hasil analisis AI dasar.
+
+## Pengembangan Selanjutnya
+
+Prototipe ini adalah fondasi. Pengembangan selanjutnya bisa meliputi:
+
+* **Melatih Model AI:** Melatih model klasifikasi sentimen dan SKP dengan data nyata agar lebih akurat.
+* **Integrasi Fitur AI Pro:** Menambahkan visualisasi alur kinerja, "Radar SKP", "Intisari Feedback", Kalkulasi Nilai & Predikat, Modul Ide Baru.
+* **Implementasi KinerjaBot:** Membangun antarmuka chat dan logikanya.
+* **Manajemen User & Hak Akses:** Menambahkan sistem login.
+* **Penyempurnaan UI/UX:** Membuat tampilan lebih kaya data dan interaktif.
+* **Penggantian Database:** Migrasi ke database yang lebih scalable seperti PostgreSQL jika diperlukan.
+* **Integrasi API:** Menghubungkan dengan SIMPEG/SIASN atau sistem kerja lainnya.
+
+---
+## Kontributor
+
+* [BKPSDM_MINAHASATENGGARA]
+
+---

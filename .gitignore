@@ -1,0 +1,35 @@
+# Virtual Environment
+venv/
+.venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Database file
+talentpulse.db
+*.sqlite
+*.sqlite3
+
+# Uploads folder (Jika kamu tidak mau file contoh di dalamnya terupload)
+# uploads/*
+# !uploads/.gitkeep # Jika ingin folder uploads tetap ada tapi isinya diabaikan
+
+# IDE/Editor specific
+.idea/
+.vscode/
+*.swp
+*~
+
+# OS specific
+.DS_Store
+Thumbs.db
+
+# dotenv file
+.env
